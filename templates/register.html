@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    {% load static %}
+    <title>注册</title>
+    <!-- Meta tags -->
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="keywords" content="Gadget Sign Up Form Responsive Widget, Audio and Video players, Login Form Web Template, Flat Pricing Tables, Flat Drop-Downs, Sign-Up Web Templates, Flat Web Templates, Login Sign-up Responsive Web Template, Smartphone Compatible Web Template, Free Web Designs for Nokia, Samsung, LG, Sony Ericsson, Motorola Web Design"
+    />
+    <script>
+        addEventListener("load", function () { setTimeout(hideURLbar, 0); }, false);
+        function hideURLbar() { window.scrollTo(0, 1); }
+    </script>
+    <!-- font-awesome icons -->
+    <link href="{% static 'login/css/font-awesome.min.css' %}" rel="stylesheet">
+    <!-- stylesheets -->
+    <link href="{% static 'login/css/style.css' %}" rel='stylesheet' type='text/css' media="all">
+    <!-- //style sheet end here -->
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:300,400,500,600" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:400,600,700" rel="stylesheet">
+</head>
+<body>
+    <h1 class="error">空气质量数据分析及预测-注册</h1>
+    <div class="w3layouts-two-grids">
+        <div class="mid-class">
+            <div class="img-right-side">
+                <h3>管理您的注册账号</h3>
+                <img src="{% static 'login/images/b11.png' %}" class="img-fluid" alt="">
+            </div>
+            <div class="txt-left-side">
+                <h2>在这里注册</h2>
+                <!-- 修改：添加 method="post" -->
+                <form id="registerForm" method="post">
+                    <!-- 修改：添加 CSRF Token，这是 Django 安全机制必需的 -->
+                    {% csrf_token %}
+
+                    <div class="form-left-to-w3l">
+                        <span class="fa fa-user-o" aria-hidden="true"></span>
+                        <input type="text" name="username" placeholder="用户名" required="">
+                        <div class="clear"></div>
+                    </div>
+                    <div class="form-left-to-w3l">
+                        <span class="fa fa-envelope" aria-hidden="true"></span>
+                        <input type="email" name="email" placeholder="邮箱" required="">
+                        <div class="clear"></div>
+                    </div>
+                    <div class="form-left-to-w3l ">
+                        <span class="fa fa-lock" aria-hidden="true"></span>
+                        <input type="password" name="password" placeholder="密码" required="">
+                        <div class="clear"></div>
+                    </div>
+                    <div class="btnn">
+                        <button type="submit">注册</button>
+                    </div>
+                </form>
+                <div class="w3layouts_more-buttn">
+                    <!-- 修改：修复了 url 标签的语法错误，添加了空格 -->
+                    <h3>已有账号？
+                        <a href="{% url 'home:login' %}">去登录</a>
+                    </h3>
+                </div>
+                <div class="clear"></div>
+            </div>
+        </div>
+    </div>
+    <footer class="copyrigh-wthree">
+        <p>© 2026 空气质量数据分析平台. 版权所有.</p>
+    </footer>
+
+    <!-- 引入 jQuery 和 AJAX 逻辑 -->
+    <script src="{% static 'login/js/jquery-3.7.1.min.js' %}"></script>
+    <script>
+        $(document).ready(function(){
+            $('#registerForm').on('submit', function (e){
+                e.preventDefault();
+
+$.ajax({
+                    url: "{% url 'home:register' %}",
+                    type: "POST",
+                    data: $(this).serialize(),
+                    dataType: "json",
+                    // 修改：直接从隐藏的 csrf input 中获取 token，更可靠
+                    headers: {"X-CSRFToken": $("input[name='csrfmiddlewaretoken']").val()},
+                    success: function(res){
+                        if (String(res.status) === '200'){
+                            alert(res.msg)
+                            window.location.href = '/home/login/'
+                        }else{
+                            alert(res.msg)
+                        }
+                    },
+                    error: function(){
+                        alert("注册失败，请检查信息");
+
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    {% load static %}
+    <title>登录</title>
+    <!-- Meta tags -->
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <link href="{% static 'login/css/font-awesome.min.css' %}" rel="stylesheet">
+    <link href="{% static 'login/css/style.css' %}" rel='stylesheet' type='text/css' media="all">
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:300,400,500,600" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:400,600,700" rel="stylesheet">
+</head>
+<body>
+    <h1 class="error">空气质量数据分析及预测-登录</h1>
+
+    <div class="w3layouts-two-grids">
+        <div class="mid-class">
+            <div class="img-right-side">
+                <h3>欢迎回来</h3>
+                <img src="{% static 'login/images/b11.png' %}" class="img-fluid" alt="">
+            </div>
+            <div class="txt-left-side">
+                <h2> 欢迎登录</h2>
+
+                <!-- 修改：添加了 id 和 method="post" -->
+                <form id="loginForm" method="post">
+                    {% csrf_token %}
+
+                    <div class="form-left-to-w3l">
+                        <span class="fa fa-user-o" aria-hidden="true"></span>
+                        <input type="text" name="username" placeholder="用户名或邮箱" required="">
+                        <div class="clear"></div>
+                    </div>
+
+                    <div class="form-left-to-w3l">
+                        <span class="fa fa-lock" aria-hidden="true"></span>
+                        <input type="password" name="password" placeholder="密码" required="">
+                        <div class="clear"></div>
+                    </div>
+
+                    <div class="main-two-w3ls">
+                        <div class="left-side-forget">
+                            <input type="checkbox" class="checked">
+                            <span class="remenber-me">记住我 </span>
+                        </div>
+                        <div class="right-side-forget">
+                            <a href="#" class="for">忘记密码？</a>
+                        </div>
+                    </div>
+
+                    <div class="btnn">
+                        <button type="submit">登录 </button>
+                    </div>
+                </form>
+
+                <div class="w3layouts_more-buttn">
+                    <h3>还没有账号？
+                        <a href="{% url 'home:register' %}">去注册</a>
+                    </h3>
+                </div>
+                <div class="clear"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="copyrigh-wthree">
+       <p>© 2026 空气质量数据分析平台. 版权所有.</p>
+    </footer>
+
+    <!-- 引入 jQuery -->
+    <script src="{% static 'login/js/jquery-3.7.1.min.js' %}"></script>
+    <script>
+        $(document).ready(function(){
+            $('#loginForm').on('submit', function (e){
+                e.preventDefault();
+
+                // 1. 获取按钮元素，并设置加载状态
+                // 修复了原代码中选择器语法错误
+                var $btn = $('button[type="submit"]');
+                $btn.text('登录中...').prop('disabled', true);
+
+$.ajax({
+                    url: "{% url 'home:login' %}",
+                    type: "POST",
+                    data: $(this).serialize(),
+                    dataType: "json",
+                    headers: {"X-CSRFToken": $("input[name='csrfmiddlewaretoken']").val()},
+                    success: function(res){
+                        if (String(res.status) === '200'){
+                            // 修复了原代码中 window.location.herf 的拼写错误
+                            window.location.href = '/home/index/';
+                        } else {
+                            alert(res.msg || "登录失败，请检查用户名或密码");
+                            // 登录失败，恢复按钮状态
+                            $btn.text('登录').prop('disabled', false);
+                        }
+                    },
+                    error: function(){
+                        // 修复了提示信息不准确的问题
+                        alert("登录失败，请检查网络或输入信息");
+                        // 出错时恢复按钮状态
+                        $btn.text('登录').prop('disabled', false);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

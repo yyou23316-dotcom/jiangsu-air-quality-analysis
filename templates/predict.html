@@ -1,0 +1,1000 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>未来空气质量预测</title>
+    <style>
+        :root {
+            --bg: #eef6fb;
+            --surface: rgba(255, 255, 255, 0.94);
+            --surface-strong: #ffffff;
+            --surface-soft: rgba(246, 250, 255, 0.92);
+            --line: #d9e5f1;
+            --text: #122136;
+            --muted: #687f96;
+            --primary: #1868d7;
+            --primary-soft: rgba(24, 104, 215, 0.1);
+            --primary-deep: #0f437d;
+            --accent: #1aa4c8;
+            --good: #159f6c;
+            --info: #f0ad4e;
+            --warning: #e87a2f;
+            --danger: #d9485f;
+            --shadow: 0 24px 56px rgba(17, 33, 55, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--text);
+            font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(24, 104, 215, 0.2), transparent 24%),
+                radial-gradient(circle at top right, rgba(26, 164, 200, 0.15), transparent 22%),
+                linear-gradient(180deg, #f8fbff 0%, var(--bg) 100%);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button,
+        select {
+            font: inherit;
+        }
+
+        .page {
+            width: min(1360px, calc(100% - 32px));
+            margin: 20px auto 36px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 18px 22px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.68);
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(16px);
+            box-shadow: 0 14px 30px rgba(17, 33, 55, 0.08);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-mark {
+            width: 46px;
+            height: 46px;
+            display: grid;
+            place-items: center;
+            border-radius: 15px;
+            color: #fff;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+        }
+
+        .brand-copy h1 {
+            margin: 0;
+            font-size: 1.05rem;
+        }
+
+        .brand-copy p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .nav {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            padding: 10px 16px;
+            border-radius: 999px;
+            color: var(--muted);
+            transition: 0.2s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link.is-active {
+            color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .hero {
+            margin-top: 22px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.5fr) minmax(320px, 0.9fr);
+            gap: 20px;
+        }
+
+        .panel,
+        .hero-main,
+        .hero-side {
+            border-radius: 32px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .hero-main {
+            position: relative;
+            padding: 38px;
+            color: #fff;
+            background:
+                radial-gradient(circle at 14% 18%, rgba(255, 255, 255, 0.18), transparent 18%),
+                linear-gradient(135deg, var(--primary-deep) 0%, #185896 44%, #1490be 100%);
+        }
+
+        .hero-main::before {
+            content: "";
+            position: absolute;
+            right: -90px;
+            bottom: -120px;
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .hero-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            font-size: 0.9rem;
+        }
+
+        .hero-main h2 {
+            max-width: 760px;
+            margin: 18px 0 14px;
+            font-size: clamp(2.2rem, 3.4vw, 3.7rem);
+            line-height: 1.06;
+        }
+
+        .hero-main p {
+            max-width: 760px;
+            margin: 0;
+            color: rgba(255, 255, 255, 0.86);
+            line-height: 1.76;
+            font-size: 1rem;
+        }
+
+        .hero-stats {
+            margin-top: 30px;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-stat {
+            padding: 18px;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(12px);
+        }
+
+        .hero-stat strong {
+            display: block;
+            font-size: 1.9rem;
+            margin-bottom: 8px;
+        }
+
+        .hero-stat span {
+            color: rgba(255, 255, 255, 0.82);
+            font-size: 0.94rem;
+        }
+
+        .hero-side {
+            padding: 28px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(246, 250, 255, 0.94));
+        }
+
+        .hero-side h3 {
+            margin: 0;
+            font-size: 1.08rem;
+        }
+
+        .hero-side > p {
+            margin: 8px 0 18px;
+            color: var(--muted);
+            line-height: 1.72;
+        }
+
+        .method-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .method-card {
+            padding: 16px;
+            border-radius: 20px;
+            border: 1px solid var(--line);
+            background: #fff;
+        }
+
+        .method-card strong {
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .method-card span {
+            color: var(--muted);
+            line-height: 1.66;
+            font-size: 0.94rem;
+        }
+
+        .layout {
+            margin-top: 22px;
+            display: grid;
+            grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .stack {
+            display: grid;
+            gap: 20px;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.66);
+            backdrop-filter: blur(18px);
+        }
+
+        .panel-head {
+            padding: 24px 24px 0;
+        }
+
+        .panel-head h3 {
+            margin: 0;
+            font-size: 1.45rem;
+        }
+
+        .panel-head p {
+            margin: 8px 0 0;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .panel-body {
+            padding: 24px;
+        }
+
+        .field-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .field {
+            display: grid;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .field.is-full {
+            grid-column: 1 / -1;
+        }
+
+        .field > label {
+            color: var(--muted);
+            font-size: 0.94rem;
+            font-weight: 700;
+        }
+
+        .field select {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            color: var(--text);
+            background: #fff;
+            transition: 0.18s ease;
+        }
+
+        .field select:focus {
+            outline: none;
+            border-color: rgba(24, 104, 215, 0.45);
+            box-shadow: 0 0 0 4px rgba(24, 104, 215, 0.12);
+        }
+
+        .forecast-preview {
+            margin: 4px 0 18px;
+            padding: 16px;
+            border-radius: 22px;
+            background:
+                linear-gradient(135deg, rgba(24, 104, 215, 0.1), rgba(26, 164, 200, 0.08)),
+                #f8fbff;
+            border: 1px solid rgba(24, 104, 215, 0.12);
+        }
+
+        .forecast-preview strong {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+        }
+
+        .forecast-preview p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.68;
+            font-size: 0.92rem;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px 18px;
+            border: none;
+            border-radius: 18px;
+            color: #fff;
+            cursor: pointer;
+            background: linear-gradient(135deg, var(--primary) 0%, #2b7df4 100%);
+            box-shadow: 0 16px 30px rgba(24, 104, 215, 0.26);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 20px 34px rgba(24, 104, 215, 0.28);
+        }
+
+        .status-note {
+            margin-top: 14px;
+            padding: 14px 16px;
+            border-radius: 16px;
+            background: rgba(24, 104, 215, 0.08);
+            color: var(--muted);
+            line-height: 1.72;
+            font-size: 0.92rem;
+        }
+
+        .mini-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .mini-card {
+            padding: 16px;
+            border-radius: 20px;
+            border: 1px solid var(--line);
+            background: var(--surface-soft);
+        }
+
+        .mini-card strong {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.98rem;
+        }
+
+        .mini-card p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.66;
+            font-size: 0.92rem;
+        }
+
+        .summary-card {
+            display: grid;
+            gap: 18px;
+        }
+
+        .summary-top {
+            display: grid;
+            grid-template-columns: 200px minmax(0, 1fr);
+            gap: 22px;
+            align-items: center;
+            padding: 22px;
+            border-radius: 26px;
+            background:
+                radial-gradient(circle at top right, rgba(24, 104, 215, 0.08), transparent 28%),
+                linear-gradient(135deg, #f8fbff 0%, #ecf5ff 100%);
+            border: 1px solid #dbe8f6;
+        }
+
+        .aqi-ring {
+            width: 200px;
+            height: 200px;
+            display: grid;
+            place-items: center;
+            position: relative;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary) 0deg, #dce7f5 0deg 360deg);
+        }
+
+        .aqi-ring::before {
+            content: "";
+            position: absolute;
+            inset: 16px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.96);
+            box-shadow: inset 0 0 0 1px rgba(219, 232, 246, 0.9);
+        }
+
+        .aqi-ring-inner {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .aqi-ring-inner strong {
+            display: block;
+            font-size: 2.9rem;
+            line-height: 1;
+        }
+
+        .aqi-ring-inner span {
+            display: block;
+            margin-top: 8px;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .summary-copy h2 {
+            margin: 0;
+            font-size: 1.55rem;
+            line-height: 1.3;
+        }
+
+        .summary-copy p {
+            margin: 10px 0 0;
+            color: var(--muted);
+            line-height: 1.74;
+        }
+
+        .pill-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .pill-neutral {
+            color: var(--primary);
+            background: rgba(24, 104, 215, 0.08);
+        }
+
+        .pill-good {
+            color: #fff;
+            background: var(--good);
+        }
+
+        .pill-info {
+            color: #fff;
+            background: var(--info);
+        }
+
+        .pill-warning {
+            color: #fff;
+            background: var(--warning);
+        }
+
+        .pill-danger {
+            color: #fff;
+            background: var(--danger);
+        }
+
+        .insight-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .insight-card {
+            padding: 16px;
+            border-radius: 20px;
+            border: 1px solid var(--line);
+            background: #fff;
+        }
+
+        .insight-card small {
+            display: block;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .insight-card strong {
+            display: block;
+            font-size: 1.3rem;
+            margin-bottom: 6px;
+        }
+
+        .insight-card span {
+            color: var(--muted);
+            font-size: 0.92rem;
+            line-height: 1.6;
+        }
+
+        .reference-section {
+            padding: 18px;
+            border-radius: 24px;
+            background: linear-gradient(180deg, rgba(248, 251, 255, 0.96), rgba(241, 247, 255, 0.94));
+            border: 1px solid #dbe7f4;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 14px;
+        }
+
+        .section-head h4 {
+            margin: 0;
+            font-size: 1.08rem;
+        }
+
+        .section-head span {
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .reference-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .reference-item {
+            padding: 16px;
+            border-radius: 20px;
+            background: #fff;
+            border: 1px solid var(--line);
+        }
+
+        .reference-item small {
+            color: var(--muted);
+        }
+
+        .reference-item strong {
+            display: block;
+            margin-top: 8px;
+            font-size: 1.9rem;
+            line-height: 1;
+        }
+
+        .reference-item p {
+            margin: 10px 0 0;
+            color: var(--muted);
+            line-height: 1.66;
+            font-size: 0.92rem;
+        }
+
+        .empty-state {
+            min-height: 420px;
+            display: grid;
+            place-items: center;
+            text-align: center;
+            padding: 28px;
+            border-radius: 24px;
+            border: 1px dashed #c7d6e6;
+            background: rgba(255, 255, 255, 0.56);
+            color: var(--muted);
+        }
+
+        .empty-state strong {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--text);
+            font-size: 1.12rem;
+        }
+
+        .empty-state p {
+            max-width: 520px;
+            margin: 0;
+            line-height: 1.78;
+        }
+
+        @media (max-width: 1120px) {
+            .hero,
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 860px) {
+            .hero-stats,
+            .field-grid,
+            .insight-grid,
+            .reference-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-top {
+                grid-template-columns: 1fr;
+                justify-items: center;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .page {
+                width: min(100% - 18px, 1360px);
+                margin: 12px auto 24px;
+            }
+
+            .topbar {
+                border-radius: 24px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .hero-main,
+            .hero-side,
+            .panel {
+                border-radius: 24px;
+            }
+
+            .hero-main {
+                padding: 26px 22px;
+            }
+
+            .hero-side,
+            .panel-body {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+
+            .panel-head {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+
+            .aqi-ring {
+                width: 162px;
+                height: 162px;
+            }
+        }
+    </style>
+</head>
+<body data-target-year="{{ target_year }}" data-default-month="{{ default_month }}" data-default-day="{{ default_day }}">
+    <div class="page">
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-mark">AQ</div>
+                <div class="brand-copy">
+                    <h1>AirVision Pro</h1>
+                    <p>基于历史同期数据的城市空气质量预测平台</p>
+                </div>
+            </div>
+            <nav class="nav">
+                <a class="nav-link" href="/home/index/">首页</a>
+                <a class="nav-link is-active" href="/home/predict/">AI 预测</a>
+                <a class="nav-link" href="/home/logout/">退出登录</a>
+            </nav>
+        </header>
+
+        <section class="hero">
+            <div class="hero-main">
+                <div class="hero-chip">历史同期预测</div>
+                <h2>提前查看目标日期的空气质量变化</h2>
+                <p>
+                    选择城市和日期后，系统会结合近三年的同期空气质量记录，
+                    估计 {{ target_year }} 年对应日期的 AQI 和空气质量等级，帮助用户提前了解环境情况。
+                </p>
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <strong>{{ city_list|length }}</strong>
+                        <span>支持预测城市</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong>{{ latest_date|date:"Y-m-d"|default:"--" }}</strong>
+                        <span>最近历史观测日期</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong>3</strong>
+                        <span>参考年份窗口</span>
+                    </div>
+                </div>
+            </div>
+            <aside class="hero-side">
+                <h3>预测说明</h3>
+                <p>左侧用于选择目标城市和日期，右侧会返回预测结果，并展示近三年同期数据作为参考依据。</p>
+                <div class="method-grid">
+                    <div class="method-card">
+                        <strong>预测目标</strong>
+                        <span>直接预测 {{ target_year }} 年具体某一天的 AQI 和空气质量等级。</span>
+                    </div>
+                    <div class="method-card">
+                        <strong>参考逻辑</strong>
+                        <span>优先匹配同月同日历史记录，若个别年份缺失，则自动选取同月最接近日期。</span>
+                    </div>
+                    <div class="method-card">
+                        <strong>结果呈现</strong>
+                        <span>除预测值外，还会同步显示参考年份、日期偏移和权重，让结果更直观透明。</span>
+                    </div>
+                </div>
+            </aside>
+        </section>
+
+        <main class="layout">
+            <div class="stack">
+                <section class="panel">
+                    <div class="panel-head">
+                        <h3>预测设置</h3>
+                        <p>选择城市、月份和日期后，系统将生成 {{ target_year }} 年目标日期的空气质量预测结果。</p>
+                    </div>
+                    <div class="panel-body">
+                        <form id="predictForm">
+                            {% csrf_token %}
+                            <div class="field-grid">
+                                <div class="field is-full">
+                                    <label for="citySelect">城市</label>
+                                    <select id="citySelect">
+                                        {% for city in city_list %}
+                                        <option value="{{ city }}" {% if city == default_city %}selected{% endif %}>{{ city }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label for="monthSelect">月份</label>
+                                    <select id="monthSelect"></select>
+                                </div>
+                                <div class="field">
+                                    <label for="daySelect">日期</label>
+                                    <select id="daySelect"></select>
+                                </div>
+                            </div>
+
+                            <div class="forecast-preview">
+                                <strong>当前目标</strong>
+                                <p id="targetPreview">正在准备目标日期预测信息。</p>
+                            </div>
+
+                            <button class="submit-btn" type="submit">开始预测</button>
+                        </form>
+
+                        <div class="status-note" id="predictStatus">
+                            当前预测年份为 {{ target_year }} 年。选择日期后即可查看预测结果和历史参考数据。
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-head">
+                        <h3>功能亮点</h3>
+                        <p>页面以用户场景为核心，既给出结果，也帮助快速理解预测来源。</p>
+                    </div>
+                    <div class="panel-body">
+                        <div class="mini-grid">
+                            <div class="mini-card">
+                                <strong>操作更简单</strong>
+                                <p>只需选择城市和日期，无需手动输入多项污染物数据，即可快速获得预测结果。</p>
+                            </div>
+                            <div class="mini-card">
+                                <strong>参考更清晰</strong>
+                                <p>系统会同步展示近三年同期记录，便于理解本次预测与历史变化的关系。</p>
+                            </div>
+                            <div class="mini-card">
+                                <strong>结果更实用</strong>
+                                <p>页面同时返回 AQI、空气质量等级和建议，让用户更容易做出出行判断。</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="stack">
+                <section class="panel">
+                    <div class="panel-head">
+                        <h3>预测结果</h3>
+                        <p>这里会展示 {{ target_year }} 年目标日期的预测 AQI、空气质量等级和近三年同期参考值。</p>
+                    </div>
+                    <div class="panel-body" id="resultPanel">
+                        <div class="empty-state">
+                            <div>
+                                <strong>等待生成预测结果</strong>
+                                <p>选择城市和日期后，右侧会自动生成 AQI、等级说明，以及近三年同期参考记录。</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="{% static 'login/js/jquery-3.7.1.min.js' %}"></script>
+    <script>
+        const targetYear = Number(document.body.dataset.targetYear);
+        const defaultMonth = Number(document.body.dataset.defaultMonth);
+        const defaultDay = Number(document.body.dataset.defaultDay);
+
+        function getCsrfToken() {
+            return document.querySelector('[name=csrfmiddlewaretoken]').value;
+        }
+
+        function toneClass(color) {
+            if (color === 'success') return 'pill-good';
+            if (color === 'info') return 'pill-info';
+            if (color === 'warning') return 'pill-warning';
+            return 'pill-danger';
+        }
+
+        function ringColor(color) {
+            if (color === 'success') return '#159f6c';
+            if (color === 'info') return '#f0ad4e';
+            if (color === 'warning') return '#e87a2f';
+            return '#d9485f';
+        }
+
+        function createMonthOptions() {
+            const monthSelect = $('#monthSelect');
+            monthSelect.empty();
+            for (let month = 1; month <= 12; month += 1) {
+                monthSelect.append(`<option value="${month}" ${month === defaultMonth ? 'selected' : ''}>${month} 月</option>`);
+            }
+        }
+
+        function updateDayOptions(selectedDay) {
+            const month = Number($('#monthSelect').val());
+            const dayCount = new Date(targetYear, month, 0).getDate();
+            const daySelect = $('#daySelect');
+            const safeDay = Math.min(selectedDay || defaultDay, dayCount);
+
+            daySelect.empty();
+            for (let day = 1; day <= dayCount; day += 1) {
+                daySelect.append(`<option value="${day}" ${day === safeDay ? 'selected' : ''}>${day} 日</option>`);
+            }
+
+            updateTargetPreview();
+        }
+
+        function updateTargetPreview() {
+            const city = $('#citySelect').val() || '当前城市';
+            const month = $('#monthSelect').val();
+            const day = $('#daySelect').val();
+            $('#targetPreview').text(`将基于 ${city} 近三年的同期数据，预测 ${targetYear}-${month}-${day} 的空气质量。`);
+        }
+
+        function renderResult(data) {
+            const degree = Math.max(12, Math.min((Number(data.predicted_aqi || 0) / 300) * 360, 360));
+            const color = ringColor(data.color);
+            const exactText = data.exact_match_count > 0
+                ? `其中 ${data.exact_match_count} 年为同月同日精确匹配`
+                : '本次主要使用同月邻近日期进行回退匹配';
+
+            const referencesMarkup = data.references.map(function (item) {
+                const gapText = item.day_gap === 0 ? '同月同日精确匹配' : `与目标日偏移 ${item.day_gap} 天`;
+                const levelClass = item.level.includes('污染') ? 'pill-warning' : 'pill-info';
+
+                return `
+                    <article class="reference-item">
+                        <small>${item.year} 年参考记录</small>
+                        <strong>${item.aqi}</strong>
+                        <div class="pill-row" style="margin-top:10px;">
+                            <span class="pill pill-neutral">${item.date}</span>
+                            <span class="pill ${levelClass}">${item.level}</span>
+                        </div>
+                        <p>${gapText}，参考权重 ${item.weight}。</p>
+                    </article>
+                `;
+            }).join('');
+
+            $('#resultPanel').html(`
+                <div class="summary-card">
+                    <div class="summary-top">
+                        <div class="aqi-ring" style="background: conic-gradient(${color} ${degree}deg, #dce7f5 ${degree}deg 360deg);">
+                            <div class="aqi-ring-inner">
+                                <strong>${data.predicted_aqi}</strong>
+                                <span>预测 AQI</span>
+                            </div>
+                        </div>
+                        <div class="summary-copy">
+                            <h2>${data.city} ${data.target_date} 空气质量预测</h2>
+                            <div class="pill-row">
+                                <span class="pill pill-neutral">目标日期 ${data.target_date}</span>
+                                <span class="pill ${toneClass(data.color)}">${data.predicted_level}</span>
+                                <span class="pill pill-neutral">参考年份 ${data.reference_years.join(' / ')}</span>
+                            </div>
+                            <p>${data.suggestion}</p>
+                            <p>${data.method_note}</p>
+                        </div>
+                    </div>
+                    <div class="insight-grid">
+                        <div class="insight-card">
+                            <small>匹配情况</small>
+                            <strong>${data.exact_match_count} 年</strong>
+                            <span>${exactText}</span>
+                        </div>
+                        <div class="insight-card">
+                            <small>预测等级</small>
+                            <strong>${data.predicted_level}</strong>
+                            <span>系统会根据 AQI 数值自动转换为空气质量等级。</span>
+                        </div>
+                        <div class="insight-card">
+                            <small>结果特征</small>
+                            <strong>历史同期参考</strong>
+                            <span>预测结果与参考记录同步展示，便于快速理解当日空气质量走势。</span>
+                        </div>
+                    </div>
+                    <div class="reference-section">
+                        <div class="section-head">
+                            <h4>近三年同期参考</h4>
+                            <span>用于说明本次预测的历史依据</span>
+                        </div>
+                        <div class="reference-grid">${referencesMarkup}</div>
+                    </div>
+                </div>
+            `);
+        }
+
+        $(function () {
+            createMonthOptions();
+            updateDayOptions(defaultDay);
+            updateTargetPreview();
+
+            $('#citySelect').on('change', updateTargetPreview);
+            $('#monthSelect').on('change', function () {
+                updateDayOptions(Number($('#daySelect').val()) || 1);
+            });
+            $('#daySelect').on('change', updateTargetPreview);
+
+            $('#predictForm').on('submit', function (event) {
+                event.preventDefault();
+
+                const payload = {
+                    city: $('#citySelect').val(),
+                    month: $('#monthSelect').val(),
+                    day: $('#daySelect').val()
+                };
+
+                $('#predictStatus').text(`正在分析 ${payload.city} 在 ${targetYear}-${payload.month}-${payload.day} 的空气质量...`);
+
+                $.ajax({
+                    url: '/home/api/predict/',
+                    type: 'POST',
+                    data: JSON.stringify(payload),
+                    contentType: 'application/json',
+                    headers: {
+                        'X-CSRFToken': getCsrfToken()
+                    },
+                    success: function (response) {
+                        if (response.status !== 'success') {
+                            $('#predictStatus').text(response.msg || '预测失败，请稍后重试。');
+                            return;
+                        }
+
+                        renderResult(response.data);
+                        $('#predictStatus').text(`已完成 ${response.data.city} 在 ${response.data.target_date} 的空气质量预测。`);
+                    },
+                    error: function (xhr) {
+                        const message = xhr.responseJSON && xhr.responseJSON.msg
+                            ? xhr.responseJSON.msg
+                            : '请求失败，请检查服务是否正常运行。';
+                        $('#predictStatus').text(message);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

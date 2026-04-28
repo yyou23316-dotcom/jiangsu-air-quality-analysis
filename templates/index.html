@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>空气质量分析平台</title>
+    <style>
+        :root {
+            --bg: #eef3f9;
+            --surface: rgba(255, 255, 255, 0.92);
+            --surface-strong: #ffffff;
+            --line: #dbe6f1;
+            --text: #122033;
+            --muted: #5f7187;
+            --primary: #1f6feb;
+            --primary-soft: rgba(31, 111, 235, 0.14);
+            --good: #1aa36f;
+            --moderate: #f1a83b;
+            --warning: #e86a33;
+            --danger: #d9485f;
+            --shadow: 0 18px 48px rgba(15, 31, 56, 0.12);
+            --radius-lg: 28px;
+            --radius-md: 18px;
+            --radius-sm: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top left, rgba(31, 111, 235, 0.16), transparent 28%),
+                radial-gradient(circle at top right, rgba(37, 181, 165, 0.18), transparent 22%),
+                linear-gradient(180deg, #f6faff 0%, #edf3f8 100%);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button,
+        select {
+            font: inherit;
+        }
+
+        .page-shell {
+            width: min(1380px, calc(100% - 32px));
+            margin: 20px auto 36px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 18px 22px;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(18px);
+            box-shadow: 0 12px 30px rgba(15, 31, 56, 0.08);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-mark {
+            width: 44px;
+            height: 44px;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #1f6feb 0%, #18a8c9 100%);
+            color: #fff;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+        }
+
+        .brand-copy h1 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .brand-copy p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .topnav {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            padding: 10px 16px;
+            border-radius: 999px;
+            color: var(--muted);
+            transition: 0.2s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link.is-active {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .hero {
+            margin-top: 22px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
+            gap: 20px;
+        }
+
+        .hero-panel,
+        .hero-side {
+            position: relative;
+            overflow: hidden;
+            border-radius: 32px;
+            box-shadow: var(--shadow);
+        }
+
+        .hero-panel {
+            padding: 34px;
+            background:
+                radial-gradient(circle at 16% 20%, rgba(255, 255, 255, 0.18), transparent 20%),
+                linear-gradient(135deg, #10355f 0%, #16579d 42%, #1b7cab 100%);
+            color: #fff;
+        }
+
+        .hero-panel::after {
+            content: "";
+            position: absolute;
+            inset: auto -80px -110px auto;
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .hero-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            font-size: 0.9rem;
+        }
+
+        .hero-title {
+            margin: 18px 0 12px;
+            font-size: clamp(1.9rem, 3vw, 3rem);
+            line-height: 1.1;
+        }
+
+        .hero-desc {
+            max-width: 720px;
+            margin: 0;
+            color: rgba(255, 255, 255, 0.82);
+            line-height: 1.7;
+        }
+
+        .hero-stats {
+            margin-top: 28px;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .hero-stat {
+            padding: 18px;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-stat strong {
+            display: block;
+            font-size: 1.45rem;
+            margin-bottom: 6px;
+        }
+
+        .hero-stat span {
+            color: rgba(255, 255, 255, 0.78);
+            font-size: 0.92rem;
+        }
+
+        .hero-side {
+            padding: 26px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(248, 251, 255, 0.92));
+        }
+
+        .hero-side h2 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .hero-side p {
+            margin: 8px 0 20px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .tip-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .tip-item {
+            padding: 14px 16px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: #fff;
+        }
+
+        .tip-item strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .dashboard-grid {
+            margin-top: 22px;
+            display: grid;
+            grid-template-columns: minmax(320px, 410px) minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .stack {
+            display: grid;
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(16px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 24px 24px 0;
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .card-subtitle {
+            margin: 8px 0 0;
+            color: var(--muted);
+            line-height: 1.5;
+            font-size: 0.94rem;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .field {
+            display: grid;
+            gap: 8px;
+        }
+
+        .field label {
+            color: var(--muted);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .field select {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: #fff;
+            color: var(--text);
+            transition: 0.2s ease;
+        }
+
+        .field select:focus {
+            outline: none;
+            border-color: rgba(31, 111, 235, 0.45);
+            box-shadow: 0 0 0 4px rgba(31, 111, 235, 0.12);
+        }
+
+        .action-row {
+            margin-top: 18px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            border: none;
+            border-radius: 14px;
+            padding: 13px 18px;
+            background: linear-gradient(135deg, #1f6feb 0%, #1877f2 100%);
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 12px 24px rgba(31, 111, 235, 0.24);
+            transition: 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+        }
+
+        .mini-note {
+            color: var(--muted);
+            font-size: 0.9rem;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(31, 111, 235, 0.08);
+        }
+
+        .overview-shell {
+            display: grid;
+            gap: 18px;
+        }
+
+        .overview-top {
+            display: grid;
+            grid-template-columns: 152px minmax(0, 1fr);
+            gap: 22px;
+            align-items: center;
+            padding: 18px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, #f8fbff 0%, #edf5ff 100%);
+            border: 1px solid #dbe8f6;
+        }
+
+        .aqi-ring {
+            width: 152px;
+            height: 152px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: conic-gradient(var(--primary) 0deg, #dce7f5 0deg 360deg);
+            position: relative;
+        }
+
+        .aqi-ring::before {
+            content: "";
+            position: absolute;
+            inset: 14px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.92);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+        }
+
+        .aqi-value {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .aqi-value strong {
+            display: block;
+            font-size: 2.4rem;
+            line-height: 1;
+        }
+
+        .aqi-value span {
+            display: block;
+            margin-top: 8px;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .overview-copy h3 {
+            margin: 0;
+            font-size: 1.25rem;
+        }
+
+        .overview-copy p {
+            margin: 10px 0 0;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .meta-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        .meta-pill,
+        .quality-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .meta-pill {
+            background: rgba(31, 111, 235, 0.08);
+            color: var(--primary);
+        }
+
+        .quality-pill {
+            color: #fff;
+        }
+
+        .tone-good {
+            background: var(--good);
+        }
+
+        .tone-moderate {
+            background: var(--moderate);
+        }
+
+        .tone-warning {
+            background: var(--warning);
+        }
+
+        .tone-danger {
+            background: var(--danger);
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .metric-card {
+            padding: 16px;
+            border-radius: 20px;
+            background: var(--surface-strong);
+            border: 1px solid #e4edf7;
+        }
+
+        .metric-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .metric-row strong {
+            font-size: 1.2rem;
+        }
+
+        .metric-label {
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .metric-unit {
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+
+        .meter {
+            margin-top: 12px;
+            height: 10px;
+            border-radius: 999px;
+            overflow: hidden;
+            background: #edf3f9;
+        }
+
+        .meter-fill {
+            height: 100%;
+            border-radius: inherit;
+            transition: width 0.35s ease;
+        }
+
+        .content-grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .chart-card {
+            min-height: 360px;
+        }
+
+        .chart-area {
+            min-height: 280px;
+        }
+
+        .bar-chart {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(66px, 1fr));
+            gap: 12px;
+            align-items: end;
+            min-height: 290px;
+            padding-top: 18px;
+        }
+
+        .bar-item {
+            display: grid;
+            gap: 10px;
+            align-items: end;
+            justify-items: center;
+        }
+
+        .bar-track {
+            width: 100%;
+            height: 220px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 8px;
+            border-radius: 24px;
+            background: linear-gradient(180deg, #f7faff 0%, #edf4fb 100%);
+        }
+
+        .bar-fill {
+            width: 100%;
+            max-width: 44px;
+            min-height: 12px;
+            border-radius: 18px 18px 8px 8px;
+            background: linear-gradient(180deg, #47a1ff 0%, #1f6feb 100%);
+            box-shadow: 0 12px 22px rgba(31, 111, 235, 0.2);
+            transition: height 0.35s ease;
+        }
+
+        .bar-value {
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .bar-label {
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.86rem;
+            line-height: 1.4;
+        }
+
+        .chart-shell {
+            display: grid;
+            gap: 14px;
+        }
+
+        .legend {
+            display: flex;
+            gap: 10px 14px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex: none;
+        }
+
+        .line-chart {
+            width: 100%;
+            overflow: hidden;
+            border-radius: 22px;
+            background: linear-gradient(180deg, #fbfdff 0%, #f3f7fc 100%);
+            border: 1px solid #e2ebf6;
+        }
+
+        .line-chart svg {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .city-chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .city-chip {
+            border: 1px solid var(--line);
+            background: #fff;
+            color: var(--muted);
+            border-radius: 999px;
+            padding: 10px 16px;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .city-chip:hover,
+        .city-chip.is-active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+            box-shadow: 0 10px 20px rgba(31, 111, 235, 0.2);
+        }
+
+        .focus-grid {
+            margin-top: 16px;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .focus-card {
+            padding: 14px 16px;
+            border-radius: 18px;
+            background: #fff;
+            border: 1px solid #e4edf7;
+        }
+
+        .focus-card span {
+            color: var(--muted);
+            font-size: 0.88rem;
+        }
+
+        .focus-card strong {
+            display: block;
+            margin-top: 6px;
+            font-size: 1.3rem;
+        }
+
+        .empty-state {
+            min-height: 260px;
+            display: grid;
+            place-items: center;
+            color: var(--muted);
+            text-align: center;
+            border-radius: 22px;
+            border: 1px dashed #c8d6e6;
+            background: rgba(255, 255, 255, 0.5);
+            line-height: 1.7;
+            padding: 24px;
+        }
+
+        .page-footer {
+            margin-top: 24px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 1120px) {
+            .hero,
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .page-shell {
+                width: min(100% - 18px, 1380px);
+                margin: 10px auto 24px;
+            }
+
+            .topbar {
+                padding: 16px;
+                border-radius: 24px;
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .hero-panel,
+            .hero-side,
+            .card {
+                border-radius: 24px;
+            }
+
+            .hero-panel {
+                padding: 24px;
+            }
+
+            .hero-stats,
+            .filter-grid,
+            .metric-grid,
+            .focus-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .overview-top {
+                grid-template-columns: 1fr;
+                justify-items: center;
+                text-align: center;
+            }
+
+            .aqi-ring {
+                width: 136px;
+                height: 136px;
+            }
+        }
+    </style>
+</head>
+<body
+    data-default-city="{{ default_city }}"
+    data-default-year="{{ default_date|date:'Y' }}"
+    data-default-month="{{ default_date|date:'n' }}"
+    data-default-day="{{ default_date|date:'j' }}"
+>
+    <div class="page-shell">
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-mark">AQ</div>
+                <div class="brand-copy">
+                    <h1>AirVision Pro</h1>
+                    <p>江苏城市空气质量监测与趋势分析平台</p>
+                </div>
+            </div>
+            <nav class="topnav">
+                <a class="nav-link is-active" href="/home/index/">首页</a>
+                <a class="nav-link" href="/home/predict/">AI 预测</a>
+                <a class="nav-link" href="/home/logout/">退出登录</a>
+            </nav>
+        </header>
+
+        <section class="hero">
+            <div class="hero-panel">
+                <div class="hero-kicker">实时监测</div>
+                <h2 class="hero-title">一页看清空气质量概况、城市趋势与污染物变化</h2>
+                <p class="hero-desc">
+                    这版首页把城市空气质量概览做成更清晰的仪表化信息区，同时把“城市趋势”和“实时污染物趋势”改成页面原生图表，不再依赖外部在线图表库。
+                </p>
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <strong id="heroCityCount">--</strong>
+                        <span>接入城市数量</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong id="heroYearCount">--</strong>
+                        <span>年份覆盖范围</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong>6</strong>
+                        <span>核心污染物指标</span>
+                    </div>
+                </div>
+            </div>
+            <aside class="hero-side">
+                <h2>看板说明</h2>
+                <p>左侧概览负责展示当前选中城市和日期的空气质量情况，右侧与底部图表负责展示跨城市对比和连续趋势。</p>
+                <div class="tip-list">
+                    <div class="tip-item">
+                        <strong>城市空气质量概览</strong>
+                        <span>显示 AQI、等级和六项污染物，视觉上更聚焦。</span>
+                    </div>
+                    <div class="tip-item">
+                        <strong>城市趋势分析</strong>
+                        <span>展示当前城市最近 6 个时间点的污染物变化。</span>
+                    </div>
+                    <div class="tip-item">
+                        <strong>实时污染物趋势</strong>
+                        <span>通过城市快捷按钮切换，突出最常关注的指标。</span>
+                    </div>
+                </div>
+            </aside>
+        </section>
+
+        <main class="dashboard-grid">
+            <div class="stack">
+                <section class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">筛选条件</h3>
+                            <p class="card-subtitle">选择城市与日期后，刷新概览和趋势图表。</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="filter-grid">
+                            <div class="field">
+                                <label for="citySelect">城市</label>
+                                <select id="citySelect"></select>
+                            </div>
+                            <div class="field">
+                                <label for="yearSelect">年份</label>
+                                <select id="yearSelect"></select>
+                            </div>
+                            <div class="field">
+                                <label for="monthSelect">月份</label>
+                                <select id="monthSelect"></select>
+                            </div>
+                            <div class="field">
+                                <label for="daySelect">日期</label>
+                                <select id="daySelect"></select>
+                            </div>
+                        </div>
+                        <div class="action-row">
+                            <button class="btn-primary" type="button" id="searchButton">刷新数据面板</button>
+                        </div>
+                        <div class="mini-note" id="statusNote">
+                            当前显示最近可用数据。你也可以切换任意城市和日期查看历史情况。
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">城市空气质量概览</h3>
+                            <p class="card-subtitle">以更紧凑的卡片方式呈现 AQI 和污染物指标。</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="overview-shell">
+                            <div class="overview-top">
+                                <div class="aqi-ring" id="aqiRing">
+                                    <div class="aqi-value">
+                                        <strong id="aqiValue">--</strong>
+                                        <span>AQI 指数</span>
+                                    </div>
+                                </div>
+                                <div class="overview-copy">
+                                    <h3 id="overviewTitle">等待加载城市概览</h3>
+                                    <div class="meta-row">
+                                        <span class="meta-pill" id="overviewDate">日期：--</span>
+                                        <span class="quality-pill tone-good" id="qualityLevel">等级：--</span>
+                                    </div>
+                                    <p id="overviewHint">选择城市与日期后，将在这里展示该时间点的空气质量概况。</p>
+                                </div>
+                            </div>
+                            <div class="metric-grid" id="metricGrid"></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="content-grid">
+                <section class="card chart-card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">城市平均 AQI 对比</h3>
+                            <p class="card-subtitle">对比江苏各城市平均 AQI 水平，便于整体观察空气质量分布。</p>
+                        </div>
+                    </div>
+                    <div class="card-body chart-area" id="comparisonChart"></div>
+                </section>
+
+                <section class="card chart-card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">城市趋势分析</h3>
+                            <p class="card-subtitle" id="trendSubtitle">展示当前城市最近 6 个时间点的污染物趋势。</p>
+                        </div>
+                    </div>
+                    <div class="card-body chart-area" id="trendChart"></div>
+                </section>
+
+                <section class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">城市快捷切换</h3>
+                            <p class="card-subtitle">点击城市按钮，底部“实时污染物趋势”将立即切换。</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="city-chip-row" id="cityButtonContainer"></div>
+                    </div>
+                </section>
+
+                <section class="card chart-card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">实时污染物趋势</h3>
+                            <p class="card-subtitle" id="realtimeSubtitle">聚焦 PM2.5、PM10、O3 三项关键指标。</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="focus-grid" id="focusGrid"></div>
+                        <div class="chart-area" id="realtimeChart" style="margin-top: 18px;"></div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer class="page-footer">空气质量数据分析与预测系统</footer>
+    </div>
+
+    {{ cityList|json_script:"city-list-data" }}
+    {{ yearList|json_script:"year-list-data" }}
+
+    <script>
+        const cityList = JSON.parse(document.getElementById('city-list-data').textContent || '[]');
+        const yearList = JSON.parse(document.getElementById('year-list-data').textContent || '[]');
+        const bodyData = document.body.dataset;
+
+        const pollutantConfig = [
+            { key: 'PM2_5', label: 'PM2.5', color: '#ff6b6b', unit: 'ug/m3', scale: 250 },
+            { key: 'PM10', label: 'PM10', color: '#1f6feb', unit: 'ug/m3', scale: 300 },
+            { key: 'So2', label: 'SO2', color: '#7a5af8', unit: 'ug/m3', scale: 150 },
+            { key: 'No2', label: 'NO2', color: '#18a8c9', unit: 'ug/m3', scale: 200 },
+            { key: 'Co', label: 'CO', color: '#00a76f', unit: 'mg/m3', scale: 5 },
+            { key: 'O3', label: 'O3', color: '#ff9f1c', unit: 'ug/m3', scale: 250 }
+        ];
+
+        const realtimeFocusKeys = ['PM2_5', 'PM10', 'O3'];
+
+        const state = {
+            currentCity: bodyData.defaultCity || '',
+            currentDate: {
+                year: bodyData.defaultYear || '',
+                month: bodyData.defaultMonth || '',
+                day: bodyData.defaultDay || ''
+            }
+        };
+
+        function qs(id) {
+            return document.getElementById(id);
+        }
+
+        function setStatus(message) {
+            qs('statusNote').textContent = message;
+        }
+
+        function createOptions(selectEl, values, selectedValue, formatter) {
+            selectEl.innerHTML = '';
+            values.forEach((value, index) => {
+                const option = document.createElement('option');
+                option.value = String(value);
+                option.textContent = formatter ? formatter(value, index) : String(value);
+                if (String(value) === String(selectedValue)) {
+                    option.selected = true;
+                }
+                selectEl.appendChild(option);
+            });
+        }
+
+        function getDefaultYears() {
+            if (Array.isArray(yearList) && yearList.length) {
+                return yearList.map((item) => String(item));
+            }
+            const currentYear = new Date().getFullYear();
+            return [String(currentYear)];
+        }
+
+        function getMonthOptions() {
+            return Array.from({ length: 12 }, (_, index) => String(index + 1));
+        }
+
+        function parseDayLabel(dayLabel) {
+            const match = String(dayLabel).match(/\d+/);
+            return match ? match[0] : String(dayLabel);
+        }
+
+        function getAqiTone(aqi) {
+            const value = Number(aqi) || 0;
+            if (value <= 50) {
+                return { className: 'tone-good', hint: '空气质量优秀，适合正常活动。', color: '#1aa36f' };
+            }
+            if (value <= 100) {
+                return { className: 'tone-moderate', hint: '空气质量良好，少数敏感人群需适当留意。', color: '#f1a83b' };
+            }
+            if (value <= 150) {
+                return { className: 'tone-warning', hint: '污染开始加重，建议减少高强度户外活动。', color: '#e86a33' };
+            }
+            return { className: 'tone-danger', hint: '空气污染较重，建议缩短户外停留时间。', color: '#d9485f' };
+        }
+
+        function updateHeroStats() {
+            qs('heroCityCount').textContent = cityList.length || '--';
+            qs('heroYearCount').textContent = getDefaultYears().length || '--';
+        }
+
+        async function fetchJson(url, params = {}) {
+            const requestUrl = new URL(url, window.location.origin);
+            Object.entries(params).forEach(([key, value]) => {
+                requestUrl.searchParams.set(key, value);
+            });
+
+            const response = await fetch(requestUrl.toString(), {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+
+            if (!response.ok) {
+                throw new Error(`请求失败：${response.status}`);
+            }
+
+            return response.json();
+        }
+
+        async function updateDayOptions(preferredDay) {
+            const year = qs('yearSelect').value;
+            const month = qs('monthSelect').value;
+            const result = await fetchJson('/home/get_days/', { year, month });
+            const rawDays = result?.data?.days || [];
+            const dayValues = rawDays.map(parseDayLabel);
+            const selectedDay = dayValues.includes(String(preferredDay)) ? String(preferredDay) : dayValues[0];
+            createOptions(qs('daySelect'), dayValues, selectedDay, (value, index) => rawDays[index]);
+            state.currentDate.day = qs('daySelect').value;
+        }
+
+        function buildMetricCard(item, value) {
+            const numericValue = Number(value) || 0;
+            const width = Math.max(8, Math.min((numericValue / item.scale) * 100, 100));
+            return `
+                <article class="metric-card">
+                    <div class="metric-row">
+                        <div>
+                            <div class="metric-label">${item.label}</div>
+                            <strong>${numericValue}</strong>
+                        </div>
+                        <div class="metric-unit">${item.unit}</div>
+                    </div>
+                    <div class="meter">
+                        <div class="meter-fill" style="width:${width}%;background:${item.color};"></div>
+                    </div>
+                </article>
+            `;
+        }
+
+        function renderOverview(data) {
+            if (!data) {
+                qs('aqiValue').textContent = '--';
+                qs('overviewTitle').textContent = '暂无可展示的空气质量概览';
+                qs('overviewDate').textContent = '日期：--';
+                qs('qualityLevel').textContent = '等级：--';
+                qs('qualityLevel').className = 'quality-pill tone-good';
+                qs('overviewHint').textContent = '请重新选择城市和日期，或确认数据库中存在对应记录。';
+                qs('metricGrid').innerHTML = pollutantConfig.map((item) => buildMetricCard(item, '--')).join('');
+                qs('aqiRing').style.background = 'conic-gradient(#dce7f5 360deg, #dce7f5 360deg)';
+                return;
+            }
+
+            const aqi = Number(data.AQI) || 0;
+            const tone = getAqiTone(aqi);
+            const degree = Math.max(12, Math.min((aqi / 300) * 360, 360));
+
+            qs('aqiValue').textContent = aqi;
+            qs('overviewTitle').textContent = `${state.currentCity} 空气质量概览`;
+            qs('overviewDate').textContent = `日期：${state.currentDate.year}-${state.currentDate.month}-${state.currentDate.day}`;
+            qs('qualityLevel').textContent = `等级：${data.airQuality}`;
+            qs('qualityLevel').className = `quality-pill ${tone.className}`;
+            qs('overviewHint').textContent = tone.hint;
+            qs('metricGrid').innerHTML = pollutantConfig.map((item) => buildMetricCard(item, data[item.key])).join('');
+            qs('aqiRing').style.background = `conic-gradient(${tone.color} ${degree}deg, #dce7f5 ${degree}deg 360deg)`;
+        }
+
+        function renderEmpty(containerId, message) {
+            qs(containerId).innerHTML = `<div class="empty-state">${message}</div>`;
+        }
+
+        function renderBarChart(names, values) {
+            if (!Array.isArray(names) || !names.length) {
+                renderEmpty('comparisonChart', '暂无城市平均 AQI 数据。');
+                return;
+            }
+
+            const max = Math.max(...values, 1);
+            qs('comparisonChart').innerHTML = `
+                <div class="bar-chart">
+                    ${names.map((name, index) => {
+                        const value = Number(values[index]) || 0;
+                        const height = Math.max(12, (value / max) * 100);
+                        return `
+                            <div class="bar-item">
+                                <div class="bar-track">
+                                    <div class="bar-fill" style="height:${height}%;"></div>
+                                </div>
+                                <div class="bar-value">${value.toFixed(1)}</div>
+                                <div class="bar-label">${name}</div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function buildLegend(series) {
+            return `
+                <div class="legend">
+                    ${series.map((item) => `
+                        <span class="legend-item">
+                            <span class="legend-dot" style="background:${item.color};"></span>
+                            ${item.label}
+                        </span>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function buildLineChartSvg(labels, series) {
+            const width = 860;
+            const height = 340;
+            const padding = { top: 24, right: 26, bottom: 44, left: 54 };
+            const plotWidth = width - padding.left - padding.right;
+            const plotHeight = height - padding.top - padding.bottom;
+            const flatValues = series.flatMap((item) => item.data);
+            const maxValue = Math.max(...flatValues, 1);
+            const steps = 4;
+            const gridLines = Array.from({ length: steps + 1 }, (_, index) => {
+                const value = (maxValue / steps) * (steps - index);
+                const y = padding.top + (plotHeight / steps) * index;
+                return { value, y };
+            });
+
+            const xStep = labels.length > 1 ? plotWidth / (labels.length - 1) : plotWidth;
+
+            const seriesMarkup = series.map((item) => {
+                const points = item.data.map((value, index) => {
+                    const x = padding.left + xStep * index;
+                    const y = padding.top + plotHeight - (Number(value || 0) / maxValue) * plotHeight;
+                    return { x, y, value: Number(value || 0) };
+                });
+
+                return `
+                    <polyline
+                        fill="none"
+                        stroke="${item.color}"
+                        stroke-width="3.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        points="${points.map((point) => `${point.x},${point.y}`).join(' ')}"
+                    ></polyline>
+                    ${points.map((point) => `
+                        <circle cx="${point.x}" cy="${point.y}" r="4.2" fill="${item.color}"></circle>
+                    `).join('')}
+                `;
+            }).join('');
+
+            return `
+                <div class="chart-shell">
+                    ${buildLegend(series)}
+                    <div class="line-chart">
+                        <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="污染物趋势图">
+                            ${gridLines.map((line) => `
+                                <g>
+                                    <line
+                                        x1="${padding.left}"
+                                        y1="${line.y}"
+                                        x2="${width - padding.right}"
+                                        y2="${line.y}"
+                                        stroke="#dce7f3"
+                                        stroke-width="1"
+                                    ></line>
+                                    <text
+                                        x="${padding.left - 12}"
+                                        y="${line.y + 4}"
+                                        text-anchor="end"
+                                        font-size="12"
+                                        fill="#7b8da5"
+                                    >${line.value.toFixed(0)}</text>
+                                </g>
+                            `).join('')}
+                            ${labels.map((label, index) => `
+                                <text
+                                    x="${padding.left + xStep * index}"
+                                    y="${height - 12}"
+                                    text-anchor="middle"
+                                    font-size="12"
+                                    fill="#7b8da5"
+                                >${label}</text>
+                            `).join('')}
+                            ${seriesMarkup}
+                        </svg>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTrendChart(data) {
+            const labels = ['T-5', 'T-4', 'T-3', 'T-2', 'T-1', 'Now'];
+            if (!data) {
+                renderEmpty('trendChart', '暂无城市趋势数据。');
+                return;
+            }
+
+            const series = pollutantConfig.map((item) => ({
+                label: item.label,
+                color: item.color,
+                data: data[item.key] || [0, 0, 0, 0, 0, 0]
+            }));
+
+            qs('trendSubtitle').textContent = `${state.currentCity} 最近 6 个时间点污染物趋势`;
+            qs('trendChart').innerHTML = buildLineChartSvg(labels, series);
+        }
+
+        function renderRealtimeSection(data) {
+            const labels = ['T-5', 'T-4', 'T-3', 'T-2', 'T-1', 'Now'];
+            if (!data) {
+                qs('focusGrid').innerHTML = '';
+                renderEmpty('realtimeChart', '暂无实时污染物趋势数据。');
+                return;
+            }
+
+            const focusSeries = pollutantConfig
+                .filter((item) => realtimeFocusKeys.includes(item.key))
+                .map((item) => ({
+                    label: item.label,
+                    color: item.color,
+                    data: data[item.key] || [0, 0, 0, 0, 0, 0]
+                }));
+
+            qs('focusGrid').innerHTML = focusSeries.map((item) => {
+                const latest = item.data[item.data.length - 1] ?? '--';
+                return `
+                    <article class="focus-card">
+                        <span>${item.label} 当前值</span>
+                        <strong style="color:${item.color};">${latest}</strong>
+                    </article>
+                `;
+            }).join('');
+
+            qs('realtimeSubtitle').textContent = `${state.currentCity} 实时污染物趋势`;
+            qs('realtimeChart').innerHTML = buildLineChartSvg(labels, focusSeries);
+        }
+
+        function buildCityButtons() {
+            const container = qs('cityButtonContainer');
+            container.innerHTML = cityList.map((city) => `
+                <button class="city-chip${city === state.currentCity ? ' is-active' : ''}" type="button" data-city="${city}">
+                    ${city}
+                </button>
+            `).join('');
+
+            container.querySelectorAll('.city-chip').forEach((button) => {
+                button.addEventListener('click', async () => {
+                    qs('citySelect').value = button.dataset.city;
+                    state.currentCity = button.dataset.city;
+                    syncChipState();
+                    await loadDashboard();
+                });
+            });
+        }
+
+        function syncChipState() {
+            qs('cityButtonContainer').querySelectorAll('.city-chip').forEach((button) => {
+                button.classList.toggle('is-active', button.dataset.city === state.currentCity);
+            });
+        }
+
+        async function loadDashboard() {
+            state.currentCity = qs('citySelect').value;
+            state.currentDate = {
+                year: qs('yearSelect').value,
+                month: qs('monthSelect').value,
+                day: qs('daySelect').value
+            };
+
+            syncChipState();
+            setStatus(`正在加载 ${state.currentCity} ${state.currentDate.year}-${state.currentDate.month}-${state.currentDate.day} 的空气质量数据...`);
+
+            try {
+                const [overviewRes, comparisonRes, trendRes] = await Promise.all([
+                    fetchJson('/home/get_air_quality/', {
+                        city: state.currentCity,
+                        year: state.currentDate.year,
+                        month: state.currentDate.month,
+                        day: state.currentDate.day
+                    }),
+                    fetchJson('/home/get_city_aqi_list/'),
+                    fetchJson('/home/get_city_pollutants/', { city: state.currentCity })
+                ]);
+
+                renderOverview(overviewRes.status === '200' ? overviewRes.data : null);
+                renderBarChart(
+                    comparisonRes?.data?.names || [],
+                    comparisonRes?.data?.values || []
+                );
+
+                const trendData = trendRes.status === '200' ? trendRes.data : null;
+                renderTrendChart(trendData);
+                renderRealtimeSection(trendData);
+
+                if (overviewRes.status === '200') {
+                    setStatus(`已更新 ${state.currentCity} ${state.currentDate.year}-${state.currentDate.month}-${state.currentDate.day} 的空气质量面板。`);
+                } else {
+                    setStatus(overviewRes.msg || '未找到当前条件对应的数据。');
+                }
+            } catch (error) {
+                renderOverview(null);
+                renderBarChart([], []);
+                renderTrendChart(null);
+                renderRealtimeSection(null);
+                setStatus(`数据加载失败：${error.message}`);
+            }
+        }
+
+        async function initializePage() {
+            updateHeroStats();
+
+            createOptions(qs('citySelect'), cityList, state.currentCity);
+            createOptions(qs('yearSelect'), getDefaultYears(), state.currentDate.year);
+            createOptions(qs('monthSelect'), getMonthOptions(), state.currentDate.month, (value) => `${value} 月`);
+
+            qs('yearSelect').addEventListener('change', async () => {
+                await updateDayOptions();
+                await loadDashboard();
+            });
+
+            qs('monthSelect').addEventListener('change', async () => {
+                await updateDayOptions();
+                await loadDashboard();
+            });
+
+            qs('citySelect').addEventListener('change', async () => {
+                state.currentCity = qs('citySelect').value;
+                syncChipState();
+                await loadDashboard();
+            });
+
+            qs('daySelect').addEventListener('change', async () => {
+                await loadDashboard();
+            });
+
+            qs('searchButton').addEventListener('click', async () => {
+                await loadDashboard();
+            });
+
+            buildCityButtons();
+            await updateDayOptions(state.currentDate.day);
+            await loadDashboard();
+        }
+
+        initializePage();
+    </script>
+</body>
+</html>
